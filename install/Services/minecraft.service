@@ -1,0 +1,6 @@
+[Unit]
+Description=start minecraft server
+After=ngrok.service
+
+[Service]
+ExecStart ./path/serverjar.jar --nogui
