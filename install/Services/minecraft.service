@@ -3,4 +3,9 @@ Description=start minecraft server
 After=ngrok.service
 
 [Service]
-ExecStart ./path/serverjar.jar --nogui
+User=minecraft
+ExecStart ./var/minecraft/serverstart.sh
+Restart=always
+
+[Install]
+Alias=minecraft.service

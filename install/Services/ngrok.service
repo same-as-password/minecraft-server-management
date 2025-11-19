@@ -1,5 +1,11 @@
 [Unit]
 Description=ngrok port forward, this will need rewrite in case of ngrok affecting change
+After=network-online.target
+Wants=networkonline.target
 
 [Service]
-ExecStart=ngrok command
+ExecStart=./var/ngrok/ngrokstart.sh
+User=ngrok
+
+[Install]
+Alias=ngrok.service

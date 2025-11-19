@@ -1,0 +1,8 @@
+#install directory
+/place/place/server
+#version, only 1.20 full releases so far
+1.x.x
+#ngrok command
+placeholder
+#RAM in gigabytes
+8
