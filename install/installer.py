@@ -1,40 +1,56 @@
 #!/bin/python3
 import os
-import subprocess
 import time
+import subprocess
 
-#useful starting point when files need to be moved out of installer directory
-startDir=os.getcwd()
-#putting all systemd units where they will be recognized
-os.chdir("Services")
-serviceList=os.listdir()
-for service in serviceList:
-    newPath=("/etc/systemd/system/" + service)
-    subprocess.run("mv", service, newPath)
+startdir = os.getcwd()
 
-#curling the server jar
-subprocess.run("curl", "-OJ", "https://meta.fabricmc.net/v2/versions/loader/1.21.5/0.17.3/1.1.0/server/jar")
+#this determines what to do in the subprocess.run lines later
+with open('configs/minecraftdir', 'r') as file:
+    for i, line in enumerate(file):
+        if i == 1:  # Fifth line
+            installDir = line
 
-#prepping the separate new server while keeping old one archived
-os.chdir("/")
-os.mkdir("/stjohn/minecraft")
-os.chdir(startDir)
+        elif i == 3:
+            version = line
+            break
 
-#initializing server
-print("moving server jar to intended directory")
-subprocess.run("mv", "serverjar.jar", "/stjohn/minecraft/custom-java-21.jar")
-subprocess.run("./stjohn/minecraft/custom-java-21.jar")
-time.sleep(60)
+#stripping the variables from the above code to put into os.mkdir and subprocess.run
+installDir = installDir.strip()
+version = version.strip()
+print("Installing " + version + "to" + installDir)
+os.mkdir(installDir)
 
-#stopping server for mod installs
-try:
-    subprocess.run('serverstop.sh')
-except:
-    print('failed to stop server for farther config')
+#setting up the server jar download
+with open('configs/.versionindex', 'r') as file:
+   for line in enumerate(file):
+       if str(version) not in str(line):
+           pass
+       elif str(version) in str(line):
+           configTuple = line
+       else:
+           raise ValueError("please check your minecraftdir file to ensure you are attempting to install a supported server jar")
 
-def enableService(service):
-    subprocess.run("systemctl", "enable", Service)
+#storing future command parameters including server jar download in a dictionary
+configString = configTuple[1]
+configString = configString.strip()
+configDict = dict(item.split('=') for item in configString.split(','))
+print(configDict)
 
-For service in ServiceList:
-    enableService(service)
+#installing systemd units before proceeding
+#def daemonInstall(service):
+#    subprocess.run('mv', service, "/etc/systemd/system" + "/" + "service")
+#for service in os.listdir(Services):
+#    daemonInstall(service)
+
+
+#downloading the server jar
+print("Downloading Fabric server for " + version)
+subprocess.run(["curl", "-OJ", configDict['url']])
+
+#installing the server
+print("Moving " + "server for " + version + "to " + installDir)
+subprocess.run(['mv', configDict['filename'], installDir])
+print("executing server to create directories necessary for future config")
+subprocess.run(['.' + installDir + configDict['filename']])
 
